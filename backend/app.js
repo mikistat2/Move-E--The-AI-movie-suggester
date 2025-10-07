@@ -4,8 +4,10 @@ import db from './src/db.js';
 import dotenv from 'dotenv';   
 import bcrypt from 'bcrypt'; // FIXED: was 'bcryp'
 import jwt from "jsonwebtoken";
-import aiRouter from "./ai.js";
+import { suggestMovies} from "./aiClient.js"
 
+
+const router = express.Router();
 
 
 
@@ -14,10 +16,33 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 5000;
 
+// for the Ai integration
+
+
+
+
 const saltRounds = 10; // FIXED: consistent casing
-app.use("/api", aiRouter);
+
+
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json()); // this is crucial for the POST request to work
+
+
+// for the AI integration
+
+app.post("/api/suggest-movie", async (req, res) => {
+  const { description } = req.body;
+  if (!description) return res.status(400).json({ error: "Missing description" });
+
+  try {
+    const suggestions = await suggestMovies(description);
+    res.json({ suggestions });
+    console.log(suggestions);
+  } catch (err) {
+    console.error("Gemini AI error:", err);
+    res.status(500).json({ error: "AI suggestion failed" });
+  }
+});
 
 // --- Register a new user ---
 app.post('/auth/register', async (req, res) => {
