@@ -4,7 +4,8 @@ import db from './src/db.js';
 import dotenv from 'dotenv';   
 import bcrypt from 'bcrypt'; // FIXED: was 'bcryp'
 import jwt from "jsonwebtoken";
-import { suggestMovies} from "./aiClient.js"
+import { suggestMovies} from "./aiClient.js";
+import { getMovieDetails } from "./tmdbClient.js";
 
 
 const router = express.Router();
@@ -19,8 +20,6 @@ const port = process.env.PORT || 5000;
 // for the Ai integration
 
 
-
-
 const saltRounds = 10; // FIXED: consistent casing
 
 
@@ -30,19 +29,46 @@ app.use(express.json()); // this is crucial for the POST request to work
 
 // for the AI integration
 
+
+
+
 app.post("/api/suggest-movie", async (req, res) => {
   const { description } = req.body;
   if (!description) return res.status(400).json({ error: "Missing description" });
 
   try {
     const suggestions = await suggestMovies(description);
+    
+
     res.json({ suggestions });
-    console.log(suggestions);
+console.log("AI suggestions:", suggestions);
+    suggestions.forEach(async (s) =>{
+      const details = await getMovieDetails(s.title, s.year);
+      console.log("Movie details for suggestion:", details);
+    });
+    
+
   } catch (err) {
     console.error("Gemini AI error:", err);
     res.status(500).json({ error: "AI suggestion failed" });
   }
 });
+
+
+app.post('/api/get-movie-details', async (req, res) => {
+  const { title, year } = req.body;
+  if (!title) return res.status(400).json({ error: "Missing title" });
+  if (!year) return res.status(400).json({ error: "Missing year" });
+
+  try {
+    const details = await getMovieDetails(title, year);
+    res.json(details);
+  } catch (err) {
+    console.error("Error fetching movie details:", err);
+    res.status(500).json({ error: "Failed to fetch movie details" });
+  }
+});
+
 
 // --- Register a new user ---
 app.post('/auth/register', async (req, res) => {
