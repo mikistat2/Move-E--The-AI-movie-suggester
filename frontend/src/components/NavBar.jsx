@@ -20,7 +20,7 @@ const NavBar = () => {
           {/* Logo */}
           <div className="flex items-center">
             <Popcorn className="mr-2" />
-            <h1 className="text-2xl sm:text-3xl font-bold">Move E</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-yellow-500">Move E</h1>
           </div>
 
           {/* Desktop Menu */}
