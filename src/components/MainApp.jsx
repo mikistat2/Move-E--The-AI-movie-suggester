@@ -42,11 +42,19 @@ const MainApp = () => {
   const [aiMovie, setAiMovie] = useState("");
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [aiMovieDetails, setAiMovieDetails] = useState([]);
- 
+  const [watchLaterList, setWatchLaterList] = useState([]);
+  const [currentUserId, setCurrentUserId] = useState(null);
+
+  useEffect(() => {
+    const user = getUserFromToken();
+    setCurrentUserId(user?.id || null);
+    console.log("Watch later list:", watchLaterList);
+  }, []);
 
 // for the user data from the token
   const user = getUserFromToken();
   const username = user?.username || "Guest";
+  const userId = user?.id || null;
 
   useDebounce(() => setDebouncedSearchTerm(searchTerm), 500, [searchTerm]);
 
@@ -166,6 +174,34 @@ const MainApp = () => {
 
 
 
+
+const addToWatchLater = async (movie, currentUserId) => {
+  
+  await axios.post("http://localhost:5000/api/watch-later", {
+    movieId: movie.id,
+    title: movie.title,
+    poster_path: movie.poster_path,
+    description: movie.overview,
+    userid: currentUserId
+  });
+};
+
+
+const fetchWatchLaterList = async () => {
+  console.log ("Fetching watch later list for user ID:", userId);
+  const response = await axios.get(`http://localhost:5000/api/watch-later/${userId}`);
+  console.log("Watch later list response:", response.data);
+  setWatchLaterList(response.data);
+};
+
+useEffect(() => {
+  fetchWatchLaterList();
+  console.log("Fetched watch later list:", watchLaterList);
+}, []);
+
+
+
+
   return (
     <main>
       <NavBar />
@@ -178,7 +214,7 @@ const MainApp = () => {
             <img src="./hero-img.png" alt="hero background" />
             <h1>Find <span className="text-gradient">movies</span> you'll Enjoy Without the Hassle</h1>
             <AiSearch title={aiMovie} callback={setAiMovie} submit={submitAisearch}  />
-            <AiMovieCard aiSuggestions={aiMovieDetails} />
+            <AiMovieCard aiSuggestions={aiMovieDetails} addToWatchLater={addToWatchLater} />
 
             <div className="mt-4">
               {aiMovie && aiMovieDetails.length === 0 &&  <div className="flex flex-row items-center justify-center gap-4 "><MovieLoading /> <MovieLoading /> <MovieLoading /></div> }

@@ -197,6 +197,79 @@ app.get('/', (req, res) => {
   res.send('Hello World!');
 });
 
+
+
+
+
+// --- Watch Later routes ---
+
+app.post("/api/watch-later",  async (req, res) => {
+  const userId = req.body.userid; // comes from JWT after auth
+  const { movieId, title, poster_path, description } = req.body;
+  console.log(userId, movieId, title, poster_path, description);
+  if (!movieId || !title || !poster_path) {
+    return res.status(400).json({ error: "Missing required fields" });
+    
+  }
+
+  try {
+    const query = `
+      INSERT INTO watch_later (user_id, movie_id, title, poster_path, description)
+      VALUES ($1, $2, $3, $4, $5)
+      ON CONFLICT (user_id, movie_id) DO NOTHING
+      RETURNING *;
+    `;
+    const values = [userId, movieId, title, poster_path, description];
+
+    const result = await db.query(query, values);
+    console.log(userId, movieId, title, poster_path, description);
+    if (result.rows.length === 0) {
+      return res.status(200).json({ message: "Already added to Watch Later" });
+    }
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error("Error adding to watch later:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+// 🟣 Get all Watch Later movies for a specific user
+app.get("/api/watch-later/:userId",  async (req, res) => {
+  const userId = req.params.userId;
+  console.log("Fetching watch later list for user:", userId);
+
+  try {
+    const result = await db.query(
+      "SELECT * FROM watch_later WHERE user_id = $1 ORDER BY added_at DESC",
+      [userId]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error("Error fetching watch later list:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+
+
+
+
+// app.post("/api/watch-later",   async (req, res) => {
+//   const userId = req.body.userid;
+//   const { movieId, title, poster_path, description } = req.body;
+//   try {
+//     await pool.query(
+//       "INSERT INTO watch_later (user_id, movie_id, title, poster_path, description) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING",
+//       [userId, movieId, title, poster_path, description]
+//     );
+//     res.json({ success: true });
+//   } catch (err) {
+//     res.status(500).json({ error: "Failed to add movie to watch later" });
+//   }
+// });
+
+
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);
 });

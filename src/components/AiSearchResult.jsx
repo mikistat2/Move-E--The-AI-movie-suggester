@@ -1,6 +1,14 @@
 import React from "react";
+import axios from "axios";
+import { getUserFromToken } from "../hooks/useAuth.js";
 
-const AiMovieCard = ({ aiSuggestions }) => {
+
+const AiMovieCard = ({ aiSuggestions, addToWatchLater }) => {
+  const [currentUserId, setCurrentUserId] = React.useState(null);
+  React.useEffect(() => {
+    const user = getUserFromToken();
+    setCurrentUserId(user?.id || null);
+  }, []);
   const imageBase = "https://image.tmdb.org/t/p/w500";
 
   // 🧠 If the data is missing or not an array, show a fallback message
@@ -13,9 +21,10 @@ const AiMovieCard = ({ aiSuggestions }) => {
   }
 
   console.log("AI Movie Suggestions in the AiMovieCard:", aiSuggestions);
+  
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-6 mt-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-9 lg:grid-cols-3 gap-6 p-6 mt-4">
       {aiSuggestions.map((movie) => (
         <div
           key={movie.id}
@@ -50,9 +59,16 @@ const AiMovieCard = ({ aiSuggestions }) => {
               <span className="text-yellow-400 font-semibold">
                 ⭐ {movie.vote_average ? movie.vote_average.toFixed(1) : "N/A"}
               </span>
-              <button className="px-3 py-1 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-500 transition">
-                View More
-              </button>
+              
+              <button
+  onClick={() => {
+    console.log("Add to Watch Later clicked:", movie);
+    addToWatchLater(movie, currentUserId);
+  }}
+  className="p-1 bg-yellow-500 text-white text-sm rounded-lg hover:bg-yellow-600 transition"
+>
+  Add to Watch Later
+</button>
             </div>
           </div>
         </div>
@@ -62,3 +78,5 @@ const AiMovieCard = ({ aiSuggestions }) => {
 };
 
 export default AiMovieCard;
+
+

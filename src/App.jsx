@@ -28,7 +28,7 @@ const App = () => (
         path="/watchlater"
         element={
           <ProtectedRoute>
-            <WatchLater />
+            <WatchLater  />
           </ProtectedRoute>
         }
       />
