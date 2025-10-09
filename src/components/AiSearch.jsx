@@ -1,6 +1,6 @@
 import React from "react";
 
-const AiSearch = ({ title, callback }) => {
+const AiSearch = ({ title, callback, submit }) => {
   return (
     <div className="flex flex-col items-center justify-center mt-10 px-4 w-full">
       <h1 className="text-4xl font-extrabold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 drop-shadow-lg text-center md:flex-col">
@@ -16,7 +16,7 @@ const AiSearch = ({ title, callback }) => {
                      focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-400 placeholder-gray-400
                      transition-all duration-300 hover:shadow-blue-400/40 hover:shadow-xl w-full scrollbar-none"
         />
-        <button className=" px-6 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-2xl hover:from-blue-500 hover:to-purple-500 active:scale-95 transition-all duration-200 shadow-lg min-h-[50px] md:h-[15px] mt-4 w-full">
+        <button onClick={ ()=>{submit()}} className=" px-6 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-2xl hover:from-blue-500 hover:to-purple-500 active:scale-95 transition-all duration-200 shadow-lg min-h-[50px] md:h-[15px] mt-4 w-full">
            ✨ Search
         </button >
       </div>

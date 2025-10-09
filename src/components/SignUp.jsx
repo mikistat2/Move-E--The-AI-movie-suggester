@@ -107,6 +107,7 @@ const SignUp = () => {
         <button
           type="submit"
           disabled={loading}
+          onClick={() => navigate("/app")}
           className="bg-yellow-400 text-black font-semibold py-2 rounded hover:bg-yellow-300 transition"
         >
           {loading ? "Signing Up..." : "Sign Up"}

@@ -13,7 +13,7 @@ const MovieCard = ({ movie }) => {
     <div className="bg-gray-900 rounded-lg shadow-lg flex flex-col items-center p-2 md:p-4">
       <img
         className="w-[90px] h-[130px] md:w-auto md:h-auto rounded-lg mb-2 md:mb-4"
-        src={poster_path ? `https://image.tmdb.org/t/p/w500/${poster_path}` : '/no-movie.png'}
+        src={poster_path ? `https://image.tmdb.org/t/p/w500/${poster_path}` : '../No-Poster.png'}
         alt={title}
       />
       <div className="w-full text-center">

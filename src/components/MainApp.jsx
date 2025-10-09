@@ -9,9 +9,11 @@ import axios from 'axios';
 import AiSearch from './AiSearch';
 import MovieLoading from './MovieLoading';
 import { getUserFromToken } from "../hooks/useAuth.js"; // adjust path if needed
+import AiMovieCard from './AiSearchResult';
 
 
-// import {getUserFromToken} from "./protectedRoute.jsx";
+
+ 
 
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
@@ -38,6 +40,9 @@ const MainApp = () => {
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [aiLoading, setAiLoading] = useState(false)
   const [aiMovie, setAiMovie] = useState("");
+  const [aiSuggestions, setAiSuggestions] = useState([]);
+  const [aiMovieDetails, setAiMovieDetails] = useState([]);
+ 
 
 // for the user data from the token
   const user = getUserFromToken();
@@ -45,6 +50,11 @@ const MainApp = () => {
 
   useDebounce(() => setDebouncedSearchTerm(searchTerm), 500, [searchTerm]);
 
+
+ // trending movies handlers
+
+
+  
   const getTrendingMoviesFromBackend = async () => {
     try {
       const response = await axios.get('http://localhost:5000/api/search-history');
@@ -75,6 +85,11 @@ const MainApp = () => {
       console.log(`Error fetching trending movies: ${error}`)
     }
   };
+
+//for the AI search handler
+
+
+
 
   const fetchMovies = async (query = '') => {
     setLoading(true);
@@ -125,24 +140,48 @@ const MainApp = () => {
 
   // for the AI search handler 
 
-  const handleAiSearch = async () =>{
 
-  };
+  const submitAisearch = async () => {
+    if (!aiMovie) return;
+    setAiLoading(true);
+    try {
+      const response = await axios.post('http://localhost:5000/api/suggest-movie', { description: aiMovie });
+      const suggestions = response.data.suggestions;
+      setAiSuggestions(suggestions);
+
+      const movieDetails = await Promise.all(suggestions.map(async (suggestion) => {
+        const response = await axios.post('http://localhost:5000/api/get-movie-details', {
+          title: suggestion.title,
+          year: suggestion.year
+        });
+        return response.data;
+      }));
+      setAiMovieDetails(movieDetails.filter(detail => detail !== null)); // <-- use separate state
+    } catch (error) {
+      console.error("Error fetching AI suggestions:", error);
+    } finally {
+      setAiLoading(false);
+    }
+}
+
+
 
   return (
     <main>
       <NavBar />
-      <h2 className="mt-32">Welcome, {username}!</h2>
+      <h2 className="mt-22 ml-4">Hello <span className="text-yellow-400" >{username} </span>, grab your 🍿</h2>
+
 
       <div className="pattern">
-        <div className="wrapper">
+        <div className="wrapper ">
           <header>
             <img src="./hero-img.png" alt="hero background" />
             <h1>Find <span className="text-gradient">movies</span> you'll Enjoy Without the Hassle</h1>
-            <AiSearch title={aiMovie} callback={setAiMovie} />
+            <AiSearch title={aiMovie} callback={setAiMovie} submit={submitAisearch}  />
+            <AiMovieCard aiSuggestions={aiMovieDetails} />
 
             <div className="mt-4">
-              {aiMovie &&  <div className="flex flex-row items-center justify-center gap-4 "><MovieLoading /> <MovieLoading /> <MovieLoading /></div> }
+              {aiMovie && aiMovieDetails.length === 0 &&  <div className="flex flex-row items-center justify-center gap-4 "><MovieLoading /> <MovieLoading /> <MovieLoading /></div> }
             </div>
             
             <Search title={searchTerm} callback={setSearchTerm} />
