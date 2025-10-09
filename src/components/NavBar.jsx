@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Menu, X, Popcorn } from "lucide-react"; // using lucide-react icons
 import { useNavigate } from "react-router-dom";
 
+
 const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();

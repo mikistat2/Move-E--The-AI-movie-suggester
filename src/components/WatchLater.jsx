@@ -1,8 +1,30 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { motion } from "framer-motion";
 import { getUserFromToken } from "../hooks/useAuth.js";
-import Navbar from "../components/Navbar"; // make sure Navbar exists
-import Footer from "../components/Footer"; // make sure Footer exists
+import Navbar from "../components/NavBar.jsx";
+import Footer from "../components/Footer";
+
+const pageVariants = {
+  initial: {
+    opacity: 0,
+    y: 40,
+  },
+  in: {
+    opacity: 1,
+    y: 0,
+  },
+  out: {
+    opacity: 0,
+    y: -30,
+  },
+};
+
+const pageTransition = {
+  type: "tween",
+  ease: "easeInOut",
+  duration: 0.6,
+};
 
 const WatchLaterPage = () => {
   const [watchLaterList, setWatchLaterList] = useState([]);
@@ -13,7 +35,9 @@ const WatchLaterPage = () => {
   const fetchWatchLaterList = async () => {
     if (!userId) return;
     try {
-      const response = await axios.get(`http://localhost:5000/api/watch-later/${userId}`);
+      const response = await axios.get(
+        `http://localhost:5000/api/watch-later/${userId}`
+      );
       setWatchLaterList(response.data);
     } catch (err) {
       console.error("Error fetching watch later list:", err);
@@ -23,8 +47,12 @@ const WatchLaterPage = () => {
   const removeFromWatchLater = async (movieId) => {
     if (!userId) return;
     try {
-      await axios.delete(`http://localhost:5000/api/watch-later/${userId}/${movieId}`);
-      setWatchLaterList((prev) => prev.filter((movie) => movie.id !== movieId));
+      await axios.delete(
+        `http://localhost:5000/api/watch-later/${userId}/${movieId}`
+      );
+      setWatchLaterList((prev) =>
+        prev.filter((movie) => movie.id !== movieId)
+      );
     } catch (err) {
       console.error("Error removing movie:", err);
     }
@@ -35,14 +63,20 @@ const WatchLaterPage = () => {
   }, [userId]);
 
   return (
-    <>
-    <div className=" mt-20 mb-20 flex flex-col min-h-screen bg-neutral-950 text-white">
-      {/* Navbar */}
+    <motion.div
+      initial="initial"
+      animate="in"
+      exit="out"
+      variants={pageVariants}
+      transition={pageTransition}
+      className="mt-20 flex flex-col min-h-screen bg-neutral-950 text-white"
+    >
       <Navbar />
 
-      {/* Main Content */}
-      <main className="flex-1 container mx-auto p-6">
-        <h2 className="mb-16 text-2xl font-bold mb-6 text-center">My Watch Later</h2>
+      <main className="mb-20 flex-1 container mx-auto p-6">
+        <h2 className="mb-16 text-2xl font-bold mb-6 text-center">
+          My Watch Later
+        </h2>
 
         {watchLaterList.length === 0 ? (
           <p className="text-center text-gray-400 text-lg py-10">
@@ -90,13 +124,8 @@ const WatchLaterPage = () => {
         )}
       </main>
 
-      {/* Footer */}
-     
-    </div>
-    
-    <Footer />
-
-    </>
+      <Footer />
+    </motion.div>
   );
 };
 

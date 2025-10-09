@@ -10,11 +10,30 @@ import AiSearch from './AiSearch';
 import MovieLoading from './MovieLoading';
 import { getUserFromToken } from "../hooks/useAuth.js"; // adjust path if needed
 import AiMovieCard from './AiSearchResult';
+import Footer from './Footer';
+import { motion } from "framer-motion";
 
 
+const pageVariants = {
+  initial: {
+    opacity: 0,
+    y: 40,
+  },
+  in: {
+    opacity: 1,
+    y: 0,
+  },
+  out: {
+    opacity: 0,
+    y: -30,
+  },
+};
 
- 
-
+const pageTransition = {
+  type: "tween",
+  ease: "easeInOut",
+  duration: 0.6,
+};
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
@@ -203,7 +222,18 @@ useEffect(() => {
 
 
   return (
+    
+<motion.div
+      initial="initial"
+      animate="in"
+      exit="out"
+      variants={pageVariants}
+      transition={pageTransition}
+    >
+    <>
+    
     <main>
+      
       <NavBar />
       <h2 className="mt-22 ml-4">Hello <span className="text-yellow-400" >{username} </span>, grab your 🍿</h2>
 
@@ -263,10 +293,19 @@ useEffect(() => {
                 ))}
               </div>
             )}
+
+           
           </section>
+           
         </div>
+        <Footer />
       </div>
+      
     </main>
+    
+    
+    </>
+    </motion.div>
   );
 };
 
