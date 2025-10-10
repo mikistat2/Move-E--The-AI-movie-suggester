@@ -5,7 +5,7 @@ import WatchLater from "./components/WatchLater";
 import LogIn from "./components/LogIn";
 import SignUp from "./components/SignUp";
 import LandingPage from "./components/LandingPage";
-import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import ProtectedRoute from "./components/protectedRoute.jsx";
 import { Navigate } from "react-router-dom";
 
 

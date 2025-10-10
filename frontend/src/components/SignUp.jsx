@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import NavBar from "./NavBar";
 import Footer from "./Footer";
 import { useAuth } from "../hooks/useAuth";
+import axios from "axios";
 
 const pageVariants = {
   initial: {
@@ -44,15 +45,18 @@ const SignUp = () => {
     setLoading(true);
     setMessage("");
     setError("");
-    const result = await register(form);
-    setLoading(false);
-    if (result.success) {
+    try {
+      await axios.post(`${import.meta.env.VITE_BACKEND_URL}/auth/register`, {
+        username: form.username,
+        email: form.email,
+        password: form.password,
+      });
       setMessage("Registered successfully!");
-      const user = result.rows[0];
       setTimeout(() => navigate("/app"), 1000);
-    } else {
-      setError(result.error);
+    } catch (err) {
+      setError(err.response.data.error || "Registration failed");
     }
+    setLoading(false);
   };
 
   return (

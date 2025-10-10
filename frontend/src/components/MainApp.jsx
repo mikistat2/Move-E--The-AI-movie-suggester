@@ -38,6 +38,9 @@ const pageTransition = {
 const API_BASE_URL = "https://api.themoviedb.org/3";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
+// Use environment variable for backend URL
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
 const user = getUserFromToken();
 const username = user?.username || "Guest";
 
@@ -84,7 +87,7 @@ const MainApp = () => {
   
   const getTrendingMoviesFromBackend = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/search-history');
+      const response = await axios.get(`${BACKEND_URL}/api/search-history`);
       return response.data.slice(0, 10); // Top 10
     } catch (error) {
       console.error('Error fetching trending movies from backend:', error);
@@ -94,7 +97,7 @@ const MainApp = () => {
 
   const updateSearchCountInBackend = async (searchTerm, movie) => {
     try {
-      await axios.post('http://localhost:5000/api/search-history', {
+      await axios.post(`${BACKEND_URL}/api/search-history`, {
         search_term: searchTerm,
         count: 1,
         poster_url: `https://image.tmdb.org/t/p/w500/${movie.poster_path}`,
@@ -172,18 +175,18 @@ const MainApp = () => {
     if (!aiMovie) return;
     setAiLoading(true);
     try {
-      const response = await axios.post('http://localhost:5000/api/suggest-movie', { description: aiMovie });
+      const response = await axios.post(`${BACKEND_URL}/api/suggest-movie`, { description: aiMovie });
       const suggestions = response.data.suggestions;
       setAiSuggestions(suggestions);
 
       const movieDetails = await Promise.all(suggestions.map(async (suggestion) => {
-        const response = await axios.post('http://localhost:5000/api/get-movie-details', {
+        const response = await axios.post(`${BACKEND_URL}/api/get-movie-details`, {
           title: suggestion.title,
           year: suggestion.year
         });
         return response.data;
       }));
-      setAiMovieDetails(movieDetails.filter(detail => detail !== null)); // <-- use separate state
+      setAiMovieDetails(movieDetails.filter(detail => detail !== null));
     } catch (error) {
       console.error("Error fetching AI suggestions:", error);
     } finally {
@@ -196,7 +199,7 @@ const MainApp = () => {
 
 const addToWatchLater = async (movie, currentUserId) => {
   
-  await axios.post("http://localhost:5000/api/watch-later", {
+  await axios.post(`${BACKEND_URL}/api/watch-later`, {
     movieId: movie.id,
     title: movie.title,
     poster_path: movie.poster_path,
@@ -208,7 +211,7 @@ const addToWatchLater = async (movie, currentUserId) => {
 
 const fetchWatchLaterList = async () => {
   console.log ("Fetching watch later list for user ID:", userId);
-  const response = await axios.get(`http://localhost:5000/api/watch-later/${userId}`);
+  const response = await axios.get(`${BACKEND_URL}/api/watch-later/${userId}`);
   console.log("Watch later list response:", response.data);
   setWatchLaterList(response.data);
 };

@@ -5,6 +5,8 @@ import { getUserFromToken } from "../hooks/useAuth.js";
 import Navbar from "../components/NavBar.jsx";
 import Footer from "../components/Footer";
 
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
 const pageVariants = {
   initial: {
     opacity: 0,
@@ -36,7 +38,7 @@ const WatchLaterPage = () => {
     if (!userId) return;
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/watch-later/${userId}`
+        `${BACKEND_URL}/api/watch-later/${userId}`
       );
       setWatchLaterList(response.data);
     } catch (err) {
@@ -48,7 +50,7 @@ const WatchLaterPage = () => {
     if (!userId) return;
     try {
       await axios.delete(
-        `http://localhost:5000/api/watch-later/${userId}/${movieId}`
+        `${BACKEND_URL}/api/watch-later/${userId}/${movieId}`
       );
       setWatchLaterList((prev) =>
         prev.filter((movie) => movie.id !== movieId)

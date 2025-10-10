@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Menu, X, Popcorn } from "lucide-react"; // using lucide-react icons
-import { useNavigate } from "react-router-dom";
-
+import { useNavigate, Link } from "react-router-dom";
 
 const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,30 +19,31 @@ const NavBar = () => {
           {/* Logo */}
           <div className="flex items-center">
             <Popcorn className="mr-2" />
-            <h1 className="text-2xl sm:text-3xl font-bold text-yellow-500">Move E</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-yellow-500">
+              Move E
+            </h1>
           </div>
 
           {/* Desktop Menu */}
           <div className="hidden md:flex gap-8">
-            <a href="/" className="hover:text-blue-400 transition">
+            <Link to="/" className="hover:text-blue-400 transition">
               Home
-            </a>
-            <a href="/app" className="hover:text-blue-400 transition">
+            </Link>
+            <Link to="/app" className="hover:text-blue-400 transition">
               Movies
-            </a>
-            <a href="/watchlater" className="hover:text-blue-400 transition">
+            </Link>
+            <Link to="/watchlater" className="hover:text-blue-400 transition">
               Watchlater
-            </a>
-            <a href="/login" className="hover:text-blue-400 transition">
+            </Link>
+            <Link to="/login" className="hover:text-blue-400 transition">
               Sign In
-            </a>
-           
-            <a href="/signup" className="hover:text-blue-400 transition">
+            </Link>
+            <Link to="/signup" className="hover:text-blue-400 transition">
               Sign Up
-            </a>
-            <a href="/" className="hover:text-blue-400 transition">
+            </Link>
+            <Link to="/" className="hover:text-blue-400 transition">
               <button onClick={handleLogout}>Logout</button>
-            </a>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -96,7 +96,14 @@ const NavBar = () => {
               Sign Up
             </a>
             <a href="/" className="hover:text-blue-400 transition">
-              <button onClick={() => { setIsOpen(false); handleLogout(); }}>Logout</button>
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  handleLogout();
+                }}
+              >
+                Logout
+              </button>
             </a>
           </div>
         </div>
